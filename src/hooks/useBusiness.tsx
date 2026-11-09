@@ -33,6 +33,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   const fetchBusinesses = useCallback(async () => {
+    setLoading(true)
     if (!user) {
       setMemberships([])
       setCurrentId(null)

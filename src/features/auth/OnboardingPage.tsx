@@ -1,10 +1,20 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from './useAuth'
+import { useBusiness } from '@/hooks/useBusiness'
 
 export default function OnboardingPage() {
   const navigate = useNavigate()
   const { profile, signOut } = useAuth()
+  const { businesses, loading } = useBusiness()
+
+  // Jika user ternyata sudah punya usaha, langsung arahkan ke dashboard utama
+  useEffect(() => {
+    if (!loading && businesses.length > 0) {
+      navigate('/', { replace: true })
+    }
+  }, [loading, businesses, navigate])
 
   return (
     <div className="min-h-svh flex flex-col items-center justify-center bg-stone-50 px-4 py-8">
