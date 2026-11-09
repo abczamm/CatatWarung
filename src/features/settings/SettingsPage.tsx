@@ -3,8 +3,6 @@ import { useBusiness } from '@/hooks/useBusiness'
 import { useAuth } from '@/features/auth/useAuth'
 import { useLiveCategories } from '@/features/transactions/useLiveCategories'
 import { createCategory, deleteCategory } from '@/lib/db/categoryRepo'
-import { supabase } from '@/lib/supabase/client'
-import { pullBusinessData } from '@/lib/sync/pull'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
@@ -17,18 +15,12 @@ export default function SettingsPage() {
   const { categories } = useLiveCategories(current?.id)
 
   const isOwnerOrManager = currentRole === 'owner' || currentRole === 'manager'
-  const isOwner = currentRole === 'owner'
 
   // Modal tambah kategori
   const [openAddCat, setOpenAddCat] = useState(false)
   const [newCatName, setNewCatName] = useState('')
   const [newCatType, setNewCatType] = useState<TransactionType>('expense')
   const [catLoading, setCatLoading] = useState(false)
-
-  // Demo seed state
-  const isDemoEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO === 'true'
-  const [seedLoading, setSeedLoading] = useState(false)
-  const [seedMsg, setSeedMsg] = useState<string | null>(null)
 
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -51,41 +43,6 @@ export default function SettingsPage() {
   const handleDeleteCategory = async (id: string) => {
     if (!confirm('Hapus kategori ini?')) return
     await deleteCategory(id)
-  }
-
-  const handleSeedDemo = async () => {
-    if (!current) return
-    setSeedLoading(true)
-    setSeedMsg(null)
-    try {
-      const { error } = await supabase.rpc('seed_demo_data', { p_business_id: current.id })
-      if (error) throw new Error(error.message)
-      await pullBusinessData(current.id)
-      setSeedMsg('Data contoh berhasil diisi!')
-      setTimeout(() => setSeedMsg(null), 4000)
-    } catch (err) {
-      setSeedMsg(`Gagal: ${err instanceof Error ? err.message : String(err)}`)
-    } finally {
-      setSeedLoading(false)
-    }
-  }
-
-  const handleClearDemo = async () => {
-    if (!current) return
-    if (!confirm('Hapus semua transaksi dan kasbon di usaha ini?')) return
-    setSeedLoading(true)
-    setSeedMsg(null)
-    try {
-      const { error } = await supabase.rpc('clear_demo_data', { p_business_id: current.id })
-      if (error) throw new Error(error.message)
-      await pullBusinessData(current.id)
-      setSeedMsg('Semua data transaksi & kasbon berhasil dibersihkan!')
-      setTimeout(() => setSeedMsg(null), 4000)
-    } catch (err) {
-      setSeedMsg(`Gagal: ${err instanceof Error ? err.message : String(err)}`)
-    } finally {
-      setSeedLoading(false)
-    }
   }
 
   return (
@@ -197,49 +154,6 @@ export default function SettingsPage() {
           ))}
         </div>
       </div>
-
-      {/* Data Demo untuk Pameran (Hanya bila flag DEV / ENABLE_DEMO aktif) */}
-      {isDemoEnabled && isOwner && (
-        <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 space-y-3">
-          <div>
-            <span className="text-xs font-bold text-amber-800 uppercase tracking-wide">
-              Mode Pameran / Demo
-            </span>
-            <p className="text-xs text-amber-900/80 mt-0.5">
-              Isi usaha ini dengan 30 transaksi simulasi & 3 kasbon untuk demo pameran KWU.
-            </p>
-          </div>
-
-          {seedMsg && (
-            <p className="text-xs font-semibold text-amber-900 bg-amber-100 p-2 rounded-lg">
-              {seedMsg}
-            </p>
-          )}
-
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="secondary"
-              fullWidth
-              onClick={handleSeedDemo}
-              loading={seedLoading}
-              className="bg-white border-amber-300 text-amber-900 hover:bg-amber-100/50"
-            >
-              Isi Data Contoh
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              fullWidth
-              onClick={handleClearDemo}
-              loading={seedLoading}
-              className="text-stone-600 hover:text-expense-default"
-            >
-              Hapus Data
-            </Button>
-          </div>
-        </div>
-      )}
 
       {/* Modal Tambah Kategori */}
       <Modal
