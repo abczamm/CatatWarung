@@ -93,6 +93,20 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const createBusiness = async (name: string, type: string) => {
     if (!user) return { data: null, error: new Error('User belum login') }
 
+    // Pastikan baris profiles sudah ada (idempoten)
+    await supabase.from('profiles').upsert(
+      {
+        id: user.id,
+        email: user.email ?? '',
+        full_name:
+          user.user_metadata['full_name'] ||
+          user.user_metadata['name'] ||
+          user.email?.split('@')[0] ||
+          'Pengguna',
+      },
+      { onConflict: 'id' }
+    )
+
     const { data, error } = await supabase
       .from('businesses')
       .insert({
