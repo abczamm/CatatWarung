@@ -102,13 +102,13 @@ export default function LaporanPage() {
   if (isStaff) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center space-y-4">
-        <div className="w-16 h-16 rounded-2xl bg-stone-100 text-stone-400 mx-auto flex items-center justify-center">
-          <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="w-14 h-14 rounded-2xl bg-stone-200/80 text-stone-500 mx-auto flex items-center justify-center">
+          <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </div>
-        <h2 className="text-xl font-bold text-stone-800">Akses Terbatas</h2>
-        <p className="text-stone-500 text-sm max-w-xs mx-auto">
+        <h2 className="text-lg font-bold text-stone-800">Akses Terbatas</h2>
+        <p className="text-stone-500 text-xs max-w-xs mx-auto">
           Laporan keuangan dan ekspor PDF hanya dapat diakses oleh Pemilik (Owner) dan Pengelola (Manager).
         </p>
       </div>
@@ -116,13 +116,13 @@ export default function LaporanPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-3 space-y-4">
+    <div className="max-w-md mx-auto px-4 py-3.5 space-y-4">
       {/* Pilihan Periode & Tombol Ekspor PDF */}
       <div className="flex items-center justify-between gap-2">
         <select
           value={period}
           onChange={(e) => setPeriod(e.target.value as typeof period)}
-          className="bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold text-stone-800 shadow-sm focus:outline-none"
+          className="bg-white border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-bold text-stone-800 shadow-2xs focus:outline-none focus:border-brand-600 cursor-pointer"
         >
           <option value="this_month">Bulan Ini</option>
           <option value="last_month">Bulan Lalu</option>
@@ -130,74 +130,72 @@ export default function LaporanPage() {
         </select>
 
         <Button size="sm" variant="secondary" onClick={handleExportPdf} loading={exporting}>
-          <svg className="w-4 h-4 mr-1 text-stone-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-3.5 h-3.5 mr-1 text-stone-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          Unduh PDF
+          Unduh Laporan PDF
         </Button>
       </div>
 
-      {/* Kartu Untung Bersih (Hero Laporan) */}
+      {/* Kartu Untung Bersih (Hero Laporan) — No gradient slop, solid ledger frame */}
       <div
         className={[
-          'rounded-3xl p-5 text-center shadow-sm border',
-          isProfitable
-            ? 'bg-gradient-to-b from-income-light/60 to-white border-green-200'
-            : 'bg-gradient-to-b from-expense-light/60 to-white border-red-200',
+          'rounded-2xl p-5 text-center shadow-2xs border bg-white',
+          isProfitable ? 'border-income-default/40' : 'border-expense-default/40',
         ].join(' ')}
       >
-        <span className="text-xs font-bold text-stone-500 uppercase tracking-wider block mb-1">
+        <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block mb-1">
           {label}
         </span>
-        <h2 className="text-sm font-semibold text-stone-700">
-          {isProfitable ? 'Untung Usaha' : 'Rugi Usaha'}
+        <h2 className="text-xs font-bold text-stone-700 uppercase tracking-wider">
+          {isProfitable ? 'Untung Usaha Bersih' : 'Rugi Usaha'}
         </h2>
         <p
           className={[
-            'text-3xl font-extrabold mt-1 tracking-tight',
+            'text-3xl font-black mt-1.5 tracking-tight tabular-nums',
             isProfitable ? 'text-income-dark' : 'text-expense-dark',
           ].join(' ')}
         >
           {formatRupiah(Math.abs(netProfit))}
         </p>
-        <p className="text-xs text-stone-500 mt-2">
+        <p className="text-xs text-stone-600 mt-2">
           {isProfitable
-            ? '🎉 Selamat! Pemasukanmu lebih besar dari pengeluaran.'
-            : 'Pengeluaran bulan ini melebihi pemasukan usaha.'}
+            ? 'Arus kas positif: Pemasukan menutup seluruh pengeluaran operasional.'
+            : 'Perhatian: Pengeluaran periode ini lebih besar daripada pemasukan.'}
         </p>
       </div>
 
       {/* Rincian Masuk vs Keluar vs Ambil Pribadi */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="bg-white rounded-2xl p-3.5 border border-stone-100 shadow-sm">
-          <span className="text-xs text-stone-400 font-medium block">Total Pemasukan</span>
-          <span className="text-lg font-bold text-income-default block mt-0.5 truncate">
+      <div className="grid grid-cols-2 gap-2">
+        <div className="bg-white rounded-2xl p-3.5 border border-stone-200 shadow-2xs">
+          <span className="text-[11px] text-stone-500 font-bold uppercase tracking-wider block">Total Masuk</span>
+          <span className="text-lg font-black text-income-default block mt-1 truncate tabular-nums">
             {formatRupiah(totalIncome)}
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl p-3.5 border border-stone-100 shadow-sm">
-          <span className="text-xs text-stone-400 font-medium block">Total Pengeluaran</span>
-          <span className="text-lg font-bold text-expense-default block mt-0.5 truncate">
+        <div className="bg-white rounded-2xl p-3.5 border border-stone-200 shadow-2xs">
+          <span className="text-[11px] text-stone-500 font-bold uppercase tracking-wider block">Total Keluar</span>
+          <span className="text-lg font-black text-expense-default block mt-1 truncate tabular-nums">
             {formatRupiah(totalExpense)}
           </span>
         </div>
 
-        <div className="col-span-2 bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 flex items-center justify-between">
+        <div className="col-span-2 bg-stone-100/80 rounded-2xl p-3.5 border border-stone-200 flex items-center justify-between">
           <div>
-            <span className="text-xs font-semibold text-stone-700 block">Ambil Pribadi (Prive)</span>
-            <span className="text-[11px] text-stone-400">Tidak mengurangi laba usaha</span>
+            <span className="text-xs font-bold text-stone-800 block">Ambil Pribadi (Prive)</span>
+            <span className="text-[11px] text-stone-500">Kebutuhan keluarga terpisah dari laba toko</span>
           </div>
-          <span className="text-base font-bold text-brand-600">
+          <span className="text-sm font-black text-brand-700 tabular-nums">
             {formatRupiah(personalWithdrawal)}
           </span>
         </div>
       </div>
 
       {/* Visual Grafik Perbandingan */}
-      <div className="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm space-y-2">
-        <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wide">
-          Grafik Perbandingan
+      <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-2xs space-y-2">
+        <h3 className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
+          Perbandingan Arus Kas
         </h3>
         <ProfitLossChart
           income={totalIncome}
@@ -208,20 +206,20 @@ export default function LaporanPage() {
 
       {/* Pengeluaran per Kategori */}
       {expenseByCat.length > 0 && (
-        <div className="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm space-y-3">
-          <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wide">
+        <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-2xs space-y-3">
+          <h3 className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
             Pos Pengeluaran Terbesar
           </h3>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {expenseByCat.map(([catName, amount]) => {
               const pct = totalExpense > 0 ? Math.round((amount / totalExpense) * 100) : 0
               return (
                 <div key={catName} className="space-y-1">
-                  <div className="flex justify-between text-xs font-medium">
+                  <div className="flex justify-between text-xs font-bold">
                     <span className="text-stone-700">{catName}</span>
-                    <span className="text-stone-900 font-semibold">{formatRupiah(amount)} ({pct}%)</span>
+                    <span className="text-stone-900 tabular-nums">{formatRupiah(amount)} ({pct}%)</span>
                   </div>
-                  <div className="h-2 w-full bg-stone-100 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-stone-100 rounded-full overflow-hidden border border-stone-200/50">
                     <div
                       className="h-full bg-expense-default rounded-full"
                       style={{ width: `${pct}%` }}

@@ -94,18 +94,18 @@ export default function BukuKasbonPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-3 space-y-4">
-      {/* Header Ringkasan Kasbon */}
-      <div className="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm flex items-center justify-between">
+    <div className="max-w-md mx-auto px-4 py-3.5 space-y-4">
+      {/* Header Ringkasan Kasbon — Ledger style */}
+      <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-2xs flex items-center justify-between">
         <div>
-          <span className="text-xs font-semibold text-stone-400 uppercase tracking-wide">
-            Total Utang Pelanggan
+          <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
+            Buku Kasbon Pelanggan
           </span>
-          <p className="text-2xl font-extrabold text-expense-default mt-0.5">
+          <p className="text-2xl font-black text-expense-default tracking-tight tabular-nums mt-0.5">
             {formatRupiah(totalUnpaid)}
           </p>
           <span className="text-xs text-stone-500">
-            {debts.filter((d) => d.status === 'unpaid').length} catatan belum lunas
+            {debts.filter((d) => d.status === 'unpaid').length} transaksi belum lunas
           </span>
         </div>
 
@@ -114,8 +114,8 @@ export default function BukuKasbonPage() {
         </Button>
       </div>
 
-      {/* Filter Status (Belum Lunas / Lunas / Semua) */}
-      <div className="flex gap-1.5 text-xs">
+      {/* Segmented Filter Status */}
+      <div className="flex gap-1 p-1 bg-stone-200/70 border border-stone-300/60 rounded-xl text-xs">
         {[
           { id: 'unpaid', label: 'Belum Lunas' },
           { id: 'paid', label: 'Sudah Lunas' },
@@ -125,10 +125,10 @@ export default function BukuKasbonPage() {
             key={s.id}
             onClick={() => setFilterStatus(s.id as typeof filterStatus)}
             className={[
-              'px-3 py-1.5 rounded-full font-semibold transition-colors',
+              'flex-1 py-1.5 rounded-lg font-bold transition-all cursor-pointer text-center',
               filterStatus === s.id
-                ? 'bg-stone-900 text-white'
-                : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50',
+                ? 'bg-white text-stone-900 shadow-2xs border border-stone-200'
+                : 'text-stone-600 hover:text-stone-900',
             ].join(' ')}
           >
             {s.label}
@@ -138,11 +138,11 @@ export default function BukuKasbonPage() {
 
       {/* Daftar Kasbon */}
       {debts.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-2xl border border-stone-100 p-6">
-          <p className="text-stone-400 text-sm">Tidak ada catatan kasbon</p>
+        <div className="text-center py-12 bg-white rounded-2xl border border-stone-200 p-6 shadow-2xs">
+          <p className="text-stone-400 text-xs font-semibold">Tidak ada catatan kasbon di filter ini</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {debts.map((d) => {
             const isPaid = d.status === 'paid'
             const isOverdue = !isPaid && d.due_date && new Date(d.due_date) < new Date()
@@ -150,19 +150,19 @@ export default function BukuKasbonPage() {
             return (
               <div
                 key={d.id}
-                className="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 space-y-3 hover:border-stone-200 transition-colors"
+                className="bg-white rounded-2xl border border-stone-200 shadow-2xs p-3.5 space-y-2.5 hover:border-stone-300 transition-colors"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-bold text-stone-900 text-base">{d.customer_name}</h3>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-stone-900 text-sm truncate">{d.customer_name}</h3>
                     {d.customer_phone && (
-                      <p className="text-xs text-stone-400">{d.customer_phone}</p>
+                      <p className="text-xs text-stone-500 tabular-nums">{d.customer_phone}</p>
                     )}
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <span
                       className={[
-                        'font-bold text-lg block',
+                        'font-black text-base block tabular-nums',
                         isPaid ? 'text-stone-400 line-through' : 'text-expense-default',
                       ].join(' ')}
                     >
@@ -175,15 +175,17 @@ export default function BukuKasbonPage() {
                 </div>
 
                 {d.note && (
-                  <p className="text-xs text-stone-600 bg-stone-50 p-2 rounded-lg">{d.note}</p>
+                  <p className="text-xs text-stone-600 bg-stone-50/80 p-2 rounded-lg border border-stone-200/60">
+                    {d.note}
+                  </p>
                 )}
 
-                <div className="flex items-center justify-between text-xs text-stone-400 pt-1 border-t border-stone-100">
-                  <span>
+                <div className="flex items-center justify-between text-xs text-stone-500 pt-1 border-t border-stone-100">
+                  <span className="text-[11px]">
                     {d.due_date ? `Jatuh tempo: ${formatDateShort(d.due_date)}` : 'Tanpa tempo'}
                   </span>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
                     {/* Tombol WhatsApp Reminder */}
                     {!isPaid && d.customer_phone && current && (
                       <a
@@ -196,9 +198,9 @@ export default function BukuKasbonPage() {
                         })}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-income-dark hover:underline"
+                        className="inline-flex items-center gap-1 font-bold text-income-dark hover:underline"
                       >
-                        <svg className="w-4 h-4 fill-current text-green-600" viewBox="0 0 24 24">
+                        <svg className="w-3.5 h-3.5 fill-current text-income-default" viewBox="0 0 24 24">
                           <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.173.086.275.073.376-.044.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.043.072.043.419-.101.824z" />
                         </svg>
                         Ingatkan WA
@@ -209,7 +211,7 @@ export default function BukuKasbonPage() {
                       <button
                         onClick={() => handleMarkPaid(d.id)}
                         disabled={actionLoading}
-                        className="font-semibold text-brand-600 hover:text-brand-700 underline"
+                        className="font-bold text-stone-800 hover:text-income-dark underline cursor-pointer"
                       >
                         Tandai Lunas
                       </button>
@@ -218,7 +220,7 @@ export default function BukuKasbonPage() {
                     {canManage && (
                       <button
                         onClick={() => setDeletingId(d.id)}
-                        className="text-stone-400 hover:text-expense-default"
+                        className="text-stone-400 hover:text-expense-default underline cursor-pointer"
                       >
                         Hapus
                       </button>
@@ -247,7 +249,7 @@ export default function BukuKasbonPage() {
           </div>
         }
       >
-        <form onSubmit={handleSaveDebt} className="space-y-3">
+        <form onSubmit={handleSaveDebt} className="space-y-3.5">
           <Input
             label="Nama Pelanggan"
             placeholder="Contoh: Pak Budi"
@@ -265,14 +267,14 @@ export default function BukuKasbonPage() {
             hint="Untuk mengirim pengingat sopan via WA"
           />
 
-          <div>
-            <label className="text-xs font-semibold text-stone-600">Nominal Kasbon (Rp)</label>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-bold text-stone-700 tracking-tight">Nominal Kasbon (Rp)</label>
             <input
               type="number"
               placeholder="0"
               value={amountStr}
               onChange={(e) => setAmountStr(e.target.value)}
-              className="w-full h-12 px-3.5 mt-1 rounded-xl border border-stone-200 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full h-11 px-3.5 rounded-xl border border-stone-300 text-base font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 tabular-nums shadow-2xs"
               required
             />
           </div>
@@ -309,8 +311,8 @@ export default function BukuKasbonPage() {
           </div>
         }
       >
-        <p className="text-sm text-stone-600">
-          Catatan kasbon ini akan dihapus dari daftar. Pastikan pelanggan memang tidak memiliki kewajiban lagi.
+        <p className="text-xs text-stone-600">
+          Catatan kasbon ini akan dihapus dari daftar. Pastikan pelanggan memang sudah menyelesaikan kewajiban kasbonnya.
         </p>
       </Modal>
     </div>

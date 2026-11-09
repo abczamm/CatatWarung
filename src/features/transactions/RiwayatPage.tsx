@@ -143,15 +143,15 @@ export default function RiwayatPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-3 space-y-4">
+    <div className="max-w-md mx-auto px-4 py-3.5 space-y-4">
       {/* Kartu Ringkasan Periode */}
-      <div className="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm space-y-3">
-        <div className="flex items-center justify-between text-xs font-semibold text-stone-500">
-          <span>RINGKASAN PERIODE</span>
+      <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-2xs space-y-3">
+        <div className="flex items-center justify-between text-xs font-bold text-stone-600">
+          <span className="uppercase tracking-wider text-[11px] text-stone-500">Buku Kas Toko</span>
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value as typeof dateRange)}
-            className="bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 text-xs text-stone-700 focus:outline-none"
+            className="bg-stone-100 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-800 font-bold focus:outline-none cursor-pointer"
           >
             <option value="today">Hari Ini</option>
             <option value="7days">7 Hari Terakhir</option>
@@ -160,38 +160,38 @@ export default function RiwayatPage() {
           </select>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 pt-1">
-          <div className="bg-income-light/50 rounded-xl p-3">
-            <span className="text-xs text-income-dark font-medium block">Total Masuk</span>
-            <span className="text-lg font-bold text-income-dark block truncate">
+        <div className="grid grid-cols-2 gap-2 pt-0.5">
+          <div className="bg-income-light/60 border border-income-default/20 rounded-xl p-3">
+            <span className="text-[11px] text-income-dark font-bold uppercase tracking-wider block">Masuk</span>
+            <span className="text-base font-black text-income-dark block truncate tabular-nums mt-0.5">
               {formatRupiah(totalIncome)}
             </span>
           </div>
 
-          <div className="bg-expense-light/50 rounded-xl p-3">
-            <span className="text-xs text-expense-dark font-medium block">Total Keluar</span>
-            <span className="text-lg font-bold text-expense-dark block truncate">
+          <div className="bg-expense-light/60 border border-expense-default/20 rounded-xl p-3">
+            <span className="text-[11px] text-expense-dark font-bold uppercase tracking-wider block">Keluar</span>
+            <span className="text-base font-black text-expense-dark block truncate tabular-nums mt-0.5">
               {formatRupiah(totalExpense)}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Filter Tipe Transaksi */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+      {/* Segmented Filter Tipe Transaksi */}
+      <div className="flex items-center gap-1 overflow-x-auto pb-0.5 text-xs">
         {[
           { id: 'all', label: 'Semua' },
-          { id: 'income', label: 'Uang Masuk' },
-          { id: 'expense', label: 'Uang Keluar' },
-          { id: 'personal_withdrawal', label: 'Ambil Pribadi' },
+          { id: 'income', label: 'Masuk' },
+          { id: 'expense', label: 'Keluar' },
+          { id: 'personal_withdrawal', label: 'Prive' },
         ].map((t) => (
           <button
             key={t.id}
             onClick={() => setFilterType(t.id as typeof filterType)}
             className={[
-              'px-3 py-1.5 rounded-full font-semibold shrink-0 transition-colors',
+              'px-3.5 py-1.5 rounded-lg font-bold shrink-0 transition-all cursor-pointer',
               filterType === t.id
-                ? 'bg-stone-900 text-white'
+                ? 'bg-stone-900 text-white shadow-2xs'
                 : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50',
             ].join(' ')}
           >
@@ -200,29 +200,29 @@ export default function RiwayatPage() {
         ))}
       </div>
 
-      {/* Filter Kategori jika ada */}
+      {/* Filter Kategori bila ada */}
       {categories.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
           <button
             onClick={() => setSelectedCatId('all')}
             className={[
-              'px-2.5 py-1 rounded-lg shrink-0 text-xs font-medium',
+              'px-2.5 py-1 rounded-md shrink-0 text-xs font-bold transition-all cursor-pointer',
               selectedCatId === 'all'
-                ? 'bg-brand-500 text-white font-semibold'
-                : 'bg-stone-100 text-stone-600 hover:bg-stone-200',
+                ? 'bg-brand-600 text-white'
+                : 'bg-stone-200/80 text-stone-700 hover:bg-stone-300',
             ].join(' ')}
           >
-            Semua Kategori
+            Semua Pos
           </button>
           {categories.map((c) => (
             <button
               key={c.id}
               onClick={() => setSelectedCatId(c.id)}
               className={[
-                'px-2.5 py-1 rounded-lg shrink-0 text-xs font-medium',
+                'px-2.5 py-1 rounded-md shrink-0 text-xs font-bold transition-all cursor-pointer',
                 selectedCatId === c.id
-                  ? 'bg-brand-500 text-white font-semibold'
-                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200',
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-stone-200/80 text-stone-700 hover:bg-stone-300',
               ].join(' ')}
             >
               {c.name}
@@ -233,18 +233,18 @@ export default function RiwayatPage() {
 
       {/* Daftar Transaksi Dikelompokkan per Tanggal */}
       {groupedTransactions.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-2xl border border-stone-100 p-6">
-          <p className="text-stone-400 text-sm">Belum ada transaksi di periode ini</p>
+        <div className="text-center py-12 bg-white rounded-2xl border border-stone-200 p-6 shadow-2xs">
+          <p className="text-stone-400 text-xs font-semibold">Belum ada transaksi di periode ini</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {groupedTransactions.map((group) => (
-            <div key={group.dateLabel} className="space-y-2">
-              <span className="text-xs font-bold text-stone-400 px-1 uppercase tracking-wide">
+            <div key={group.dateLabel} className="space-y-1.5">
+              <span className="text-[11px] font-bold text-stone-500 px-1 uppercase tracking-wider">
                 {group.dateLabel}
               </span>
 
-              <div className="bg-white rounded-2xl border border-stone-100 shadow-sm divide-y divide-stone-100 overflow-hidden">
+              <div className="bg-white rounded-2xl border border-stone-200 shadow-2xs divide-y divide-stone-100 overflow-hidden">
                 {group.items.map((tx) => {
                   const catName = tx.category_id ? catMap.get(tx.category_id) : null
                   const isIncome = tx.type === 'income'
@@ -253,21 +253,21 @@ export default function RiwayatPage() {
                   return (
                     <div
                       key={tx.id}
-                      className="p-3.5 flex items-center justify-between gap-3 hover:bg-stone-50/50 transition-colors"
+                      className="p-3.5 flex items-center justify-between gap-3 hover:bg-stone-50/60 transition-colors"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-stone-900 text-sm truncate">
-                            {catName ?? (isPersonal ? 'Ambil Pribadi' : isIncome ? 'Pemasukan' : 'Pengeluaran')}
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-stone-900 text-xs truncate">
+                            {catName ?? (isPersonal ? 'Ambil Pribadi (Prive)' : isIncome ? 'Pemasukan' : 'Pengeluaran')}
                           </span>
                           {isPersonal && (
-                            <Badge variant="warning" className="text-[10px]">Pribadi</Badge>
+                            <Badge variant="warning" className="text-[10px]">Prive</Badge>
                           )}
                         </div>
                         {tx.note && (
-                          <p className="text-xs text-stone-500 truncate mt-0.5">{tx.note}</p>
+                          <p className="text-xs text-stone-600 truncate mt-0.5">{tx.note}</p>
                         )}
-                        <span className="text-[11px] text-stone-400 mt-1 block">
+                        <span className="text-[11px] text-stone-400 mt-1 block tabular-nums">
                           {formatDateShort(tx.transaction_at)}
                         </span>
                       </div>
@@ -275,11 +275,11 @@ export default function RiwayatPage() {
                       <div className="text-right shrink-0">
                         <span
                           className={[
-                            'font-bold text-base block',
+                            'font-black text-sm block tabular-nums',
                             isIncome
                               ? 'text-income-default'
                               : isPersonal
-                                ? 'text-brand-600'
+                                ? 'text-brand-700'
                                 : 'text-expense-default',
                           ].join(' ')}
                         >
@@ -287,16 +287,16 @@ export default function RiwayatPage() {
                         </span>
 
                         {canModify && (
-                          <div className="flex items-center justify-end gap-2 mt-1">
+                          <div className="flex items-center justify-end gap-2.5 mt-1">
                             <button
                               onClick={() => handleOpenEdit(tx)}
-                              className="text-xs text-stone-400 hover:text-stone-700 underline"
+                              className="text-[11px] font-semibold text-stone-500 hover:text-stone-800 underline cursor-pointer"
                             >
                               Ubah
                             </button>
                             <button
                               onClick={() => setDeletingId(tx.id)}
-                              className="text-xs text-expense-default hover:text-expense-dark underline"
+                              className="text-[11px] font-semibold text-expense-default hover:text-expense-dark underline cursor-pointer"
                             >
                               Hapus
                             </button>
@@ -316,7 +316,7 @@ export default function RiwayatPage() {
       <Modal
         open={editingTx !== null}
         onClose={() => setEditingTx(null)}
-        title="Ubah Transaksi"
+        title="Ubah Rincian Transaksi"
         footer={
           <div className="flex gap-2">
             <Button variant="secondary" fullWidth onClick={() => setEditingTx(null)}>
@@ -328,25 +328,25 @@ export default function RiwayatPage() {
           </div>
         }
       >
-        <div className="space-y-4">
-          <div>
-            <label className="text-xs font-semibold text-stone-600">Nominal (Rp)</label>
+        <div className="space-y-3.5">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-bold text-stone-700 tracking-tight">Nominal (Rp)</label>
             <input
               type="number"
               value={editAmount}
               onChange={(e) => setEditAmount(e.target.value)}
-              className="w-full h-12 px-3.5 mt-1 rounded-xl border border-stone-200 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full h-11 px-3.5 rounded-xl border border-stone-300 text-base font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 tabular-nums shadow-2xs"
             />
           </div>
 
-          <div>
-            <label className="text-xs font-semibold text-stone-600">Catatan</label>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-bold text-stone-700 tracking-tight">Catatan Transaksi</label>
             <input
               type="text"
               value={editNote}
               onChange={(e) => setEditNote(e.target.value)}
               placeholder="Catatan tambahan"
-              className="w-full h-11 px-3.5 mt-1 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full h-11 px-3.5 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 shadow-2xs"
             />
           </div>
         </div>
@@ -356,7 +356,7 @@ export default function RiwayatPage() {
       <Modal
         open={deletingId !== null}
         onClose={() => setDeletingId(null)}
-        title="Hapus Transaksi?"
+        title="Hapus Transaksi Ini?"
         footer={
           <div className="flex gap-2">
             <Button variant="secondary" fullWidth onClick={() => setDeletingId(null)}>
@@ -368,8 +368,8 @@ export default function RiwayatPage() {
           </div>
         }
       >
-        <p className="text-sm text-stone-600">
-          Transaksi yang dihapus tidak akan dihitung lagi dalam laporan kas. Tindakan ini tidak dapat dibatalkan.
+        <p className="text-xs text-stone-600">
+          Transaksi yang dihapus tidak akan dihitung lagi dalam buku kas toko.
         </p>
       </Modal>
     </div>

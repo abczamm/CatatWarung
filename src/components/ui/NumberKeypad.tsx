@@ -39,24 +39,24 @@ export function NumberKeypad({ value, onChange }: NumberKeypadProps) {
 
   return (
     <div className="w-full flex flex-col items-center">
-      {/* Display Nominal Besar */}
-      <div className="w-full py-4 text-center">
-        <span className="text-xs font-semibold text-stone-400 tracking-wider uppercase block mb-1">
+      {/* Display Nominal Besar — Artisanal Ledger Style */}
+      <div className="w-full py-5 px-4 text-center border-b border-stone-200/80 bg-stone-50/70 rounded-t-2xl">
+        <span className="text-[11px] font-bold text-stone-500 tracking-wider uppercase block mb-1">
           Nominal Transaksi
         </span>
-        <div className="text-4xl font-extrabold text-stone-900 tracking-tight select-none">
+        <div className="text-3xl sm:text-4xl font-black text-stone-900 tracking-tight tabular-nums select-none">
           {formatRupiah(numericValue)}
         </div>
       </div>
 
-      {/* Grid Keypad */}
-      <div className="w-full grid grid-cols-3 gap-2 p-2 select-none">
+      {/* Grid Keypad Taktil */}
+      <div className="w-full grid grid-cols-3 gap-2.5 p-3 select-none bg-white rounded-b-2xl">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
           <button
             key={d}
             type="button"
             onClick={() => handleDigit(d)}
-            className="h-14 rounded-2xl bg-white border border-stone-200/80 text-2xl font-bold text-stone-800 shadow-sm active:bg-stone-100 active:scale-95 transition-all flex items-center justify-center"
+            className="h-13.5 rounded-xl bg-white border border-stone-300 text-2xl font-bold text-stone-800 shadow-2xs hover:bg-stone-50 hover:border-stone-400 active:bg-stone-100 active:scale-[0.97] transition-all flex items-center justify-center cursor-pointer"
           >
             {d}
           </button>
@@ -65,15 +65,16 @@ export function NumberKeypad({ value, onChange }: NumberKeypadProps) {
         <button
           type="button"
           onClick={handleClear}
-          className="h-14 rounded-2xl bg-stone-100 text-sm font-bold text-stone-600 active:bg-stone-200 active:scale-95 transition-all flex items-center justify-center"
+          aria-label="Bersihkan nominal"
+          className="h-13.5 rounded-xl bg-stone-100/90 border border-stone-200 text-xs font-bold text-stone-600 hover:bg-stone-200 active:scale-[0.97] transition-all flex items-center justify-center cursor-pointer tracking-wider uppercase"
         >
-          C
+          Reset
         </button>
 
         <button
           type="button"
           onClick={() => handleDigit('0')}
-          className="h-14 rounded-2xl bg-white border border-stone-200/80 text-2xl font-bold text-stone-800 shadow-sm active:bg-stone-100 active:scale-95 transition-all flex items-center justify-center"
+          className="h-13.5 rounded-xl bg-white border border-stone-300 text-2xl font-bold text-stone-800 shadow-2xs hover:bg-stone-50 hover:border-stone-400 active:bg-stone-100 active:scale-[0.97] transition-all flex items-center justify-center cursor-pointer"
         >
           0
         </button>
@@ -81,22 +82,22 @@ export function NumberKeypad({ value, onChange }: NumberKeypadProps) {
         <button
           type="button"
           onClick={handleTripleZero}
-          className="h-14 rounded-2xl bg-stone-100 text-lg font-bold text-stone-700 active:bg-stone-200 active:scale-95 transition-all flex items-center justify-center"
+          className="h-13.5 rounded-xl bg-stone-100/90 border border-stone-200 text-base font-bold text-stone-700 hover:bg-stone-200 active:scale-[0.97] transition-all flex items-center justify-center cursor-pointer tabular-nums"
         >
           .000
         </button>
 
-        <div className="col-span-3 flex justify-end px-2 pt-1">
+        <div className="col-span-3 flex justify-end pt-1">
           <button
             type="button"
             onClick={handleBackspace}
             aria-label="Hapus satu angka"
-            className="h-10 px-5 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 active:scale-95 transition-all flex items-center gap-1.5 text-xs font-semibold"
+            className="h-9 px-4 rounded-lg bg-stone-100 border border-stone-200 text-stone-700 hover:bg-stone-200 active:scale-[0.97] transition-all flex items-center gap-1.5 text-xs font-bold cursor-pointer"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414-6.414a2 2 0 011.414-.586H19a2 2 0 012 2v10a2 2 0 01-2 2h-8.172a2 2 0 01-1.414-.586L3 12z" />
             </svg>
-            Hapus
+            Hapus Satu
           </button>
         </div>
       </div>

@@ -13,9 +13,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-')
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-stone-700">
+        <label htmlFor={inputId} className="text-xs font-bold text-stone-700 tracking-tight">
           {label}
         </label>
       )}
@@ -23,12 +23,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         ref={ref}
         id={inputId}
         className={[
-          'h-12 w-full rounded-xl border bg-white px-4 text-base text-stone-900',
-          'placeholder:text-stone-400 transition-colors',
-          'focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500',
+          'h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-stone-900',
+          'placeholder:text-stone-400 transition-all shadow-2xs',
+          'focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600',
           error
-            ? 'border-expense-default focus:ring-expense-default'
-            : 'border-stone-200 hover:border-stone-300',
+            ? 'border-expense-default focus:ring-expense-default/30 focus:border-expense-default'
+            : 'border-stone-300 hover:border-stone-400',
           className,
         ]
           .filter(Boolean)
@@ -38,12 +38,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {...props}
       />
       {error && (
-        <p id={`${inputId}-error`} role="alert" className="text-sm text-expense-default">
+        <p id={`${inputId}-error`} role="alert" className="text-xs font-semibold text-expense-default">
           {error}
         </p>
       )}
       {hint && !error && (
-        <p id={`${inputId}-hint`} className="text-sm text-stone-500">
+        <p id={`${inputId}-hint`} className="text-xs text-stone-500">
           {hint}
         </p>
       )}
