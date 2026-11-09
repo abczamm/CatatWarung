@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode, useCall
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/features/auth/useAuth'
 import type { Tables } from '@/lib/supabase/types'
+import { db } from '@/lib/db'
 
 export type Business = Tables<'businesses'>
 export type MemberRole = 'owner' | 'manager' | 'staff'
@@ -39,31 +40,62 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    const { data, error } = await supabase
+    // 1. Ambil keanggotaan dari business_members
+    const { data: memberData } = await supabase
       .from('business_members')
       .select('role, businesses(*)')
       .eq('user_id', user.id)
 
-    if (error) {
-      setLoading(false)
-      return
-    }
+    // 2. Ambil juga usaha di mana user adalah owner langsung
+    const { data: ownedBusinesses } = await supabase
+      .from('businesses')
+      .select('*')
+      .eq('owner_id', user.id)
+      .is('deleted_at', null)
 
     const list: UserBusinessMembership[] = []
-    if (data) {
-      for (const row of data) {
+    const seenBizIds = new Set<string>()
+
+    // Masukkan dari business_members
+    if (memberData) {
+      for (const row of memberData) {
         if (row.businesses) {
+          const b = row.businesses as unknown as Business
+          if (!seenBizIds.has(b.id)) {
+            seenBizIds.add(b.id)
+            list.push({
+              business: b,
+              role: row.role as MemberRole,
+            })
+            // Simpan ke Dexie lokal agar offline tersedia di device ini
+            await db.businesses.put(b as never)
+          }
+        }
+      }
+    }
+
+    // Masukkan usaha yang dimiliki langsung (jika belum ada di list)
+    if (ownedBusinesses) {
+      for (const b of ownedBusinesses) {
+        if (!seenBizIds.has(b.id)) {
+          seenBizIds.add(b.id)
           list.push({
-            business: row.businesses as unknown as Business,
-            role: row.role as MemberRole,
+            business: b,
+            role: 'owner',
           })
+          // Self-heal: daftarkan ke business_members jika belum
+          supabase
+            .from('business_members')
+            .upsert({ business_id: b.id, user_id: user.id, role: 'owner' }, { onConflict: 'business_id,user_id' })
+            .then(() => {})
+          await db.businesses.put(b as never)
         }
       }
     }
 
     setMemberships(list)
 
-    // Tentukan current business
+    // Tentukan current business aktif
     if (list.length > 0) {
       const saved = localStorage.getItem(STORAGE_KEY)
       const found = list.find((m) => m.business.id === saved)
@@ -119,6 +151,15 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
 
     if (error) {
       return { data: null, error: new Error(error.message) }
+    }
+
+    // Pastikan juga di-insert ke business_members
+    if (data) {
+      await supabase.from('business_members').upsert(
+        { business_id: data.id, user_id: user.id, role: 'owner' },
+        { onConflict: 'business_id,user_id' }
+      )
+      await db.businesses.put(data as never)
     }
 
     await fetchBusinesses()
