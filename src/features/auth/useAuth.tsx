@@ -11,6 +11,12 @@ interface AuthContextValue {
   isAdmin: boolean
   isSuspended: boolean
   loading: boolean
+  signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    fullName: string
+  ) => Promise<{ error: Error | null }>
   signInWithGoogle: () => Promise<void>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
@@ -73,6 +79,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       )
   }, [user])
 
+  const signInWithEmail = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) return { error: new Error(error.message) }
+    return { error: null }
+  }
+
+  const signUpWithEmail = async (email: string, password: string, fullName: string) => {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          name: fullName,
+        },
+      },
+    })
+    if (error) return { error: new Error(error.message) }
+    return { error: null }
+  }
+
   const signInWithGoogle = async () => {
     const redirectTo = `${window.location.origin}/auth/callback`
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
@@ -95,6 +122,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAdmin,
         isSuspended,
         loading,
+        signInWithEmail,
+        signUpWithEmail,
         signInWithGoogle,
         signOut,
         refreshProfile,

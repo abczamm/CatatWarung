@@ -1,43 +1,188 @@
-import { Button } from '@/components/ui/Button'
-import { useAuth } from './useAuth'
 import { useState } from 'react'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { useAuth } from './useAuth'
 
 export default function LoginPage() {
-  const { signInWithGoogle } = useAuth()
-  const [loading, setLoading] = useState(false)
+  const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth()
+  const [mode, setMode] = useState<'login' | 'register'>('login')
 
-  const handleLogin = async () => {
+  // Form State
+  const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [successMsg, setSuccessMsg] = useState<string | null>(null)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErrorMsg(null)
+    setSuccessMsg(null)
+
+    if (!email.trim() || !password) {
+      setErrorMsg('Email dan kata sandi wajib diisi')
+      return
+    }
+
+    if (password.length < 6) {
+      setErrorMsg('Kata sandi minimal 6 karakter')
+      return
+    }
+
     setLoading(true)
     try {
-      await signInWithGoogle()
-    } catch {
+      if (mode === 'login') {
+        const { error } = await signInWithEmail(email.trim(), password)
+        if (error) {
+          if (error.message.includes('Invalid login credentials')) {
+            setErrorMsg('Email atau kata sandi salah. Silakan periksa kembali.')
+          } else {
+            setErrorMsg(error.message)
+          }
+        }
+      } else {
+        if (!fullName.trim()) {
+          setErrorMsg('Nama lengkap wajib diisi')
+          setLoading(false)
+          return
+        }
+
+        const { error } = await signUpWithEmail(email.trim(), password, fullName.trim())
+        if (error) {
+          setErrorMsg(error.message)
+        } else {
+          setSuccessMsg('Pendaftaran berhasil! Silakan masuk dengan akun barumu.')
+          setMode('login')
+          setPassword('')
+        }
+      }
+    } finally {
       setLoading(false)
     }
   }
 
+  const handleGoogleLogin = async () => {
+    setGoogleLoading(true)
+    try {
+      await signInWithGoogle()
+    } catch {
+      setGoogleLoading(false)
+    }
+  }
+
   return (
-    <div className="min-h-svh flex flex-col items-center justify-center bg-stone-50 px-4">
-      <div className="w-full max-w-sm space-y-8">
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-500 shadow-lg">
-            <svg className="w-9 h-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <div className="min-h-svh flex flex-col items-center justify-center bg-stone-50 px-4 py-8">
+      <div className="w-full max-w-sm space-y-6">
+        {/* Logo & Tagline */}
+        <div className="text-center space-y-2">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-500 shadow-md mb-1">
+            <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-stone-900">CatatWarung</h1>
-          <p className="text-stone-500 text-base leading-relaxed">
-            Catat uang masuk dan keluar dengan mudah, kapan saja dan di mana saja.
-          </p>
+          <h1 className="text-2xl font-bold text-stone-900">CatatWarung</h1>
+          <p className="text-stone-500 text-xs">Pencatatan kas dan utang pelanggan untuk UMKM</p>
         </div>
 
-        <Button
-          size="lg"
-          fullWidth
-          onClick={handleLogin}
-          loading={loading}
-          className="shadow-sm"
+        {/* Tab Masuk / Daftar */}
+        <div className="bg-stone-200/60 p-1 rounded-xl flex gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMode('login')
+              setErrorMsg(null)
+            }}
+            className={[
+              'flex-1 py-2 text-xs font-bold rounded-lg transition-all',
+              mode === 'login' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700',
+            ].join(' ')}
+          >
+            Masuk
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('register')
+              setErrorMsg(null)
+            }}
+            className={[
+              'flex-1 py-2 text-xs font-bold rounded-lg transition-all',
+              mode === 'register' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700',
+            ].join(' ')}
+          >
+            Daftar Akun Baru
+          </button>
+        </div>
+
+        {/* Feedback Pesan Sukses / Error */}
+        {errorMsg && (
+          <div className="p-3 rounded-xl bg-expense-light/60 border border-expense-default/30 text-expense-dark text-xs font-semibold">
+            {errorMsg}
+          </div>
+        )}
+
+        {successMsg && (
+          <div className="p-3 rounded-xl bg-income-light/60 border border-income-default/30 text-income-dark text-xs font-semibold">
+            {successMsg}
+          </div>
+        )}
+
+        {/* Form Email & Password Utama */}
+        <form onSubmit={handleSubmit} className="space-y-3.5 bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+          {mode === 'register' && (
+            <Input
+              label="Nama Lengkap"
+              placeholder="Contoh: Bu Sari"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+              autoFocus
+            />
+          )}
+
+          <Input
+            label="Alamat Email"
+            type="email"
+            placeholder="nama@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoFocus={mode === 'login'}
+          />
+
+          <Input
+            label="Kata Sandi"
+            type="password"
+            placeholder="Minimal 6 karakter"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+
+          <Button type="submit" size="lg" fullWidth loading={loading} className="mt-2">
+            {mode === 'login' ? 'Masuk ke Akun' : 'Daftar Sekarang'}
+          </Button>
+        </form>
+
+        {/* Pemisah Garis 'Atau' */}
+        <div className="relative flex py-1 items-center">
+          <div className="flex-grow border-t border-stone-200" />
+          <span className="flex-shrink mx-3 text-xs text-stone-400 font-semibold uppercase tracking-wider">
+            atau
+          </span>
+          <div className="flex-grow border-t border-stone-200" />
+        </div>
+
+        {/* Opsi Tambahan: Masuk dengan Google */}
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          disabled={googleLoading}
+          className="w-full h-12 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 active:bg-stone-100 text-stone-700 text-sm font-semibold shadow-sm flex items-center justify-center gap-2.5 transition-colors disabled:opacity-50"
         >
-          <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+          <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
               fill="#4285F4"
@@ -55,11 +200,12 @@ export default function LoginPage() {
               fill="#EA4335"
             />
           </svg>
-          Masuk dengan Google
-        </Button>
+          {googleLoading ? 'Menghubungkan...' : 'Lanjutkan dengan Google'}
+        </button>
 
-        <p className="text-center text-xs text-stone-400 leading-relaxed">
-          Dengan masuk, kamu menyetujui{' '}
+        {/* Link Kebijakan Privasi */}
+        <p className="text-center text-xs text-stone-400">
+          Dengan melanjutkan, kamu menyetujui{' '}
           <a href="/kebijakan-privasi" className="underline hover:text-stone-600">
             Kebijakan Privasi
           </a>{' '}

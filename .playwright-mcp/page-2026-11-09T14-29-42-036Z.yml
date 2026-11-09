@@ -1,0 +1,22 @@
+- generic [ref=e4]:
+  - generic [ref=e5]: ⚠️
+  - generic [ref=e6]:
+    - heading "Konfigurasi Belum Diisi" [level=1] [ref=e7]
+    - paragraph [ref=e8]:
+      - text: File
+      - code [ref=e9]: .env.local
+      - text: belum ada atau nilainya masih placeholder.
+  - generic [ref=e10]:
+    - paragraph [ref=e11]: "# Buat file .env.local dan isi:"
+    - paragraph [ref=e12]: VITE_SUPABASE_URL=https://vcjsbqlagpgjqcvksptz.supabase.co
+    - paragraph [ref=e13]: VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
+    - paragraph [ref=e14]: VITE_SITE_URL=http://localhost:5173
+    - paragraph [ref=e15]: VITE_ENABLE_DEMO=true
+  - paragraph [ref=e16]:
+    - text: Ambil
+    - strong [ref=e17]: anon key
+    - text: di Supabase Dashboard →
+    - strong [ref=e18]: Project Settings → API
+    - text: . Setelah diisi, restart
+    - code [ref=e19]: npm run dev
+    - text: .
