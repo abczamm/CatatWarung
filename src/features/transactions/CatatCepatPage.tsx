@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import { NumberKeypad } from '@/components/ui/NumberKeypad'
 import { Button } from '@/components/ui/Button'
 import { useBusiness } from '@/hooks/useBusiness'
@@ -16,12 +16,13 @@ export default function CatatCepatPage() {
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   // Ambil kategori yang cocok dengan tipe aktif
   const { categories } = useLiveCategories(current?.id, activeType)
 
   // Auto-select kategori pertama saat daftar kategori tersedia/berganti tipe
-  useMemo(() => {
+  useEffect(() => {
     if (categories.length > 0 && !selectedCatId) {
       setSelectedCatId(categories[0].id)
     }
@@ -30,17 +31,19 @@ export default function CatatCepatPage() {
   const handleTypeChange = (type: TransactionType) => {
     setActiveType(type)
     setSelectedCatId(null)
+    setErrorMessage(null)
   }
 
   const handleSave = async () => {
     const amount = parseInt(amountStr, 10)
-    if (amount <= 0) {
-      alert('Nominal harus lebih dari Rp 0')
+    if (isNaN(amount) || amount <= 0) {
+      setErrorMessage('Nominal transaksi harus lebih dari Rp 0')
       return
     }
 
     if (!current || !user) return
 
+    setErrorMessage(null)
     setSaving(true)
     try {
       await createTransaction({
@@ -70,10 +73,21 @@ export default function CatatCepatPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-3.5 space-y-4">
-      {/* Toast Notifikasi Berhasil */}
+      {/* Toast Notifikasi Berhasil / Error */}
       {toastMessage && (
-        <div className="p-3 bg-income-light border border-income-default/30 text-income-dark rounded-xl text-center text-xs font-bold animate-fade-in shadow-2xs">
+        <div
+          role="status"
+          className="p-3 bg-income-light border border-income-default/30 text-income-dark rounded-xl text-center text-xs font-bold animate-fade-in shadow-2xs"
+        >
           ✓ {toastMessage}
+        </div>
+      )}
+      {errorMessage && (
+        <div
+          role="alert"
+          className="p-3 bg-expense-light border border-expense-default/30 text-expense-dark rounded-xl text-center text-xs font-bold shadow-2xs"
+        >
+          {errorMessage}
         </div>
       )}
 

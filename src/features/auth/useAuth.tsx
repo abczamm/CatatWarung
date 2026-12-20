@@ -18,6 +18,8 @@ interface AuthContextValue {
     fullName: string
   ) => Promise<{ error: Error | null }>
   signInWithGoogle: () => Promise<void>
+  requestPasswordReset: (email: string) => Promise<{ error: Error | null }>
+  updatePassword: (newPassword: string) => Promise<{ error: Error | null }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
 }
@@ -105,6 +107,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
   }
 
+  const requestPasswordReset = async (email: string) => {
+    const redirectTo = `${window.location.origin}/atur-ulang-sandi`
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
+    if (error) return { error: new Error(error.message) }
+    return { error: null }
+  }
+
+  const updatePassword = async (newPassword: string) => {
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) return { error: new Error(error.message) }
+    return { error: null }
+  }
+
   const signOut = async () => {
     await supabase.auth.signOut()
     setUser(null)
@@ -125,6 +140,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signInWithEmail,
         signUpWithEmail,
         signInWithGoogle,
+        requestPasswordReset,
+        updatePassword,
         signOut,
         refreshProfile,
       }}

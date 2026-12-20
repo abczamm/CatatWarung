@@ -13,9 +13,9 @@ export default defineConfig({
       manifest: {
         name: 'CatatWarung',
         short_name: 'CatatWarung',
-        description: 'Pencatatan keuangan dan kasbon untuk UMKM',
-        theme_color: '#f97316',
-        background_color: '#fafaf9',
+        description: 'Pencatatan keuangan kas dan buku kasbon offline-first untuk UMKM',
+        theme_color: '#9e4627',
+        background_color: '#f7f5f0',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

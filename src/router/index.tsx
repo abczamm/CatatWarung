@@ -12,6 +12,7 @@ const OnboardingPage = lazy(() => import('@/features/auth/OnboardingPage'))
 const CreateBusinessPage = lazy(() => import('@/features/auth/CreateBusinessPage'))
 const JoinBusinessPage = lazy(() => import('@/features/auth/JoinBusinessPage'))
 const AuthCallbackPage = lazy(() => import('@/features/auth/AuthCallbackPage'))
+const ResetPasswordPage = lazy(() => import('@/features/auth/ResetPasswordPage'))
 
 const CatatCepatPage = lazy(() => import('@/features/transactions/CatatCepatPage'))
 const RiwayatPage = lazy(() => import('@/features/transactions/RiwayatPage'))
@@ -34,6 +35,14 @@ const router = createBrowserRouter([
     element: (
       <Suspense fallback={<Loading />}>
         <AuthCallbackPage />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/atur-ulang-sandi',
+    element: (
+      <Suspense fallback={<Loading />}>
+        <ResetPasswordPage />
       </Suspense>
     ),
   },

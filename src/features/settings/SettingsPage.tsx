@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useBusiness } from '@/hooks/useBusiness'
 import { useAuth } from '@/features/auth/useAuth'
 import { useLiveCategories } from '@/features/transactions/useLiveCategories'
@@ -21,6 +22,8 @@ export default function SettingsPage() {
   const [newCatName, setNewCatName] = useState('')
   const [newCatType, setNewCatType] = useState<TransactionType>('expense')
   const [catLoading, setCatLoading] = useState(false)
+  const [deletingCatId, setDeletingCatId] = useState<string | null>(null)
+  const [deleteLoading, setDeleteLoading] = useState(false)
 
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -40,9 +43,15 @@ export default function SettingsPage() {
     }
   }
 
-  const handleDeleteCategory = async (id: string) => {
-    if (!confirm('Hapus kategori ini?')) return
-    await deleteCategory(id)
+  const handleDeleteCategory = async () => {
+    if (!deletingCatId) return
+    setDeleteLoading(true)
+    try {
+      await deleteCategory(deletingCatId)
+      setDeletingCatId(null)
+    } finally {
+      setDeleteLoading(false)
+    }
   }
 
   return (
@@ -77,12 +86,12 @@ export default function SettingsPage() {
             </span>
             <p className="text-xs text-stone-300 mt-1 font-medium">Dashboard pengawasan sistem & audit</p>
           </div>
-          <a
-            href="/admin"
+          <Link
+            to="/admin"
             className="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-white font-bold text-xs border border-stone-700 transition-colors"
           >
             Buka /admin →
-          </a>
+          </Link>
         </div>
       )}
 
@@ -90,7 +99,7 @@ export default function SettingsPage() {
       {current && (
         <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-2xs space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-stone-900 text-xs uppercase tracking-wider text-stone-500">Usaha Aktif</h3>
+            <h3 className="font-bold text-stone-500 text-xs uppercase tracking-wider">Usaha Aktif</h3>
             <Badge variant="neutral" className="capitalize text-xs font-semibold">
               Peran: {currentRole}
             </Badge>
@@ -101,8 +110,8 @@ export default function SettingsPage() {
           </div>
 
           <div className="pt-2 border-t border-stone-100">
-            <a
-              href="/anggota"
+            <Link
+              to="/anggota"
               className="inline-flex items-center justify-between w-full p-2.5 rounded-xl bg-stone-50 hover:bg-stone-100/80 border border-stone-200/60 text-stone-800 text-xs font-bold transition-colors"
             >
               <span className="flex items-center gap-2">
@@ -112,7 +121,7 @@ export default function SettingsPage() {
                 Kelola Anggota & Undangan
               </span>
               <span className="text-stone-400">→</span>
-            </a>
+            </Link>
           </div>
         </div>
       )}
@@ -121,7 +130,7 @@ export default function SettingsPage() {
       <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-2xs space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-bold text-stone-900 text-xs uppercase tracking-wider text-stone-500">Pos Kategori Buku Kas</h3>
+            <h3 className="font-bold text-stone-500 text-xs uppercase tracking-wider">Pos Kategori Buku Kas</h3>
             <p className="text-xs text-stone-500">Sesuaikan pos pencatatan warungmu</p>
           </div>
           {isOwnerOrManager && (
@@ -146,7 +155,7 @@ export default function SettingsPage() {
               </div>
               {isOwnerOrManager && !c.is_default && (
                 <button
-                  onClick={() => handleDeleteCategory(c.id)}
+                  onClick={() => setDeletingCatId(c.id)}
                   className="text-xs font-semibold text-expense-default hover:text-expense-dark underline cursor-pointer"
                 >
                   Hapus
@@ -212,6 +221,27 @@ export default function SettingsPage() {
             </div>
           </div>
         </form>
+      </Modal>
+
+      {/* Modal Konfirmasi Hapus Kategori */}
+      <Modal
+        open={Boolean(deletingCatId)}
+        onClose={() => setDeletingCatId(null)}
+        title="Hapus Pos Kategori?"
+        footer={
+          <div className="flex gap-2">
+            <Button variant="secondary" fullWidth onClick={() => setDeletingCatId(null)}>
+              Batal
+            </Button>
+            <Button variant="danger" fullWidth onClick={handleDeleteCategory} loading={deleteLoading}>
+              Ya, Hapus
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-xs text-stone-600 leading-relaxed">
+          Kategori ini akan dihapus dari daftar pilihan cepat. Transaksi lama yang sudah tercatat tetap aman.
+        </p>
       </Modal>
     </div>
   )

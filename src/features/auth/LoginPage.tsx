@@ -1,11 +1,13 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { BrandLogo } from '@/components/ui/BrandLogo'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useAuth } from './useAuth'
 
 export default function LoginPage() {
-  const { signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth()
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const { signInWithEmail, signUpWithEmail, signInWithGoogle, requestPasswordReset } = useAuth()
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
 
   // Form State
   const [fullName, setFullName] = useState('')
@@ -21,7 +23,29 @@ export default function LoginPage() {
     setErrorMsg(null)
     setSuccessMsg(null)
 
-    if (!email.trim() || !password) {
+    if (!email.trim()) {
+      setErrorMsg('Alamat email wajib diisi')
+      return
+    }
+
+    if (mode === 'forgot') {
+      setLoading(true)
+      try {
+        const { error } = await requestPasswordReset(email.trim())
+        if (error) {
+          setErrorMsg('Gagal mengirim tautan reset. Pastikan email sudah benar dan coba lagi.')
+        } else {
+          setSuccessMsg(
+            'Tautan konfirmasi reset kata sandi telah dikirim ke email (Gmail) kamu. Silakan cek kotak masuk atau folder Spam.'
+          )
+        }
+      } finally {
+        setLoading(false)
+      }
+      return
+    }
+
+    if (!password) {
       setErrorMsg('Email dan kata sandi wajib diisi')
       return
     }
@@ -76,43 +100,53 @@ export default function LoginPage() {
     <div className="min-h-svh flex flex-col items-center justify-center px-4 py-8">
       <div className="w-full max-w-sm space-y-5">
         {/* Logo & Tagline */}
-        <div className="text-center space-y-1.5">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-brand-600 text-white font-black text-xl shadow-xs mb-1">
-            CW
+        <div className="text-center space-y-2">
+          <div className="flex justify-center">
+            <BrandLogo size="lg" />
           </div>
-          <h1 className="text-2xl font-black text-stone-900 tracking-tight">CatatWarung</h1>
-          <p className="text-stone-500 text-xs">Pencatatan kas dan utang kasbon toko & UMKM</p>
+          <div>
+            <h1 className="text-2xl font-black text-stone-900 tracking-tight">
+              Catat<span className="text-brand-600">Warung</span>
+            </h1>
+            <p className="text-stone-500 text-xs mt-0.5">
+              Buku kas &amp; utang kasbon warung — cepat, aman, bisa tanpa sinyal
+            </p>
+          </div>
         </div>
 
         {/* Segmented Masuk / Daftar */}
-        <div className="bg-stone-200/70 p-1 rounded-xl border border-stone-300/60 flex gap-1">
-          <button
-            type="button"
-            onClick={() => {
-              setMode('login')
-              setErrorMsg(null)
-            }}
-            className={[
-              'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer',
-              mode === 'login' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-600 hover:text-stone-900',
-            ].join(' ')}
-          >
-            Masuk
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('register')
-              setErrorMsg(null)
-            }}
-            className={[
-              'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer',
-              mode === 'register' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-600 hover:text-stone-900',
-            ].join(' ')}
-          >
-            Daftar Akun Baru
-          </button>
-        </div>
+        {mode !== 'forgot' && (
+          <div className="bg-stone-200/70 p-1 rounded-xl border border-stone-300/60 flex gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login')
+                setErrorMsg(null)
+                setSuccessMsg(null)
+              }}
+              className={[
+                'flex-1 min-h-[42px] py-2 text-xs font-bold rounded-lg transition-all cursor-pointer',
+                mode === 'login' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-600 hover:text-stone-900',
+              ].join(' ')}
+            >
+              Masuk
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register')
+                setErrorMsg(null)
+                setSuccessMsg(null)
+              }}
+              className={[
+                'flex-1 min-h-[42px] py-2 text-xs font-bold rounded-lg transition-all cursor-pointer',
+                mode === 'register' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-600 hover:text-stone-900',
+              ].join(' ')}
+            >
+              Daftar Akun Baru
+            </button>
+          </div>
+        )}
 
         {/* Feedback Pesan Sukses / Error */}
         {errorMsg && (
@@ -129,6 +163,15 @@ export default function LoginPage() {
 
         {/* Form Email & Password Utama */}
         <form onSubmit={handleSubmit} className="space-y-3.5 bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
+          {mode === 'forgot' && (
+            <div className="space-y-1 pb-1">
+              <h2 className="text-sm font-bold text-stone-900">Lupa Kata Sandi?</h2>
+              <p className="text-xs text-stone-500 leading-relaxed">
+                Masukkan alamat Gmail/email yang terhubung dengan akunmu. Kami akan mengirimkan tautan konfirmasi untuk membuat kata sandi baru.
+              </p>
+            </div>
+          )}
+
           {mode === 'register' && (
             <Input
               label="Nama Lengkap Pemilik / Kasir"
@@ -141,27 +184,64 @@ export default function LoginPage() {
           )}
 
           <Input
-            label="Alamat Email"
+            label="Alamat Email (Gmail)"
             type="email"
-            placeholder="nama@email.com"
+            placeholder="nama@gmail.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            autoFocus={mode === 'login'}
+            autoFocus={mode === 'login' || mode === 'forgot'}
           />
 
-          <Input
-            label="Kata Sandi"
-            type="password"
-            placeholder="Minimal 6 karakter"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          {mode !== 'forgot' && (
+            <div className="space-y-1.5">
+              <Input
+                label="Kata Sandi"
+                type="password"
+                placeholder="Minimal 6 karakter"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              {mode === 'login' && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('forgot')
+                      setErrorMsg(null)
+                      setSuccessMsg(null)
+                    }}
+                    className="text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline cursor-pointer py-1"
+                  >
+                    Lupa kata sandi?
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           <Button type="submit" size="lg" fullWidth loading={loading} className="mt-2">
-            {mode === 'login' ? 'Masuk ke Akun' : 'Daftar Sekarang'}
+            {mode === 'login'
+              ? 'Masuk ke Akun'
+              : mode === 'register'
+                ? 'Daftar Sekarang'
+                : 'Kirim Tautan Reset ke Email'}
           </Button>
+
+          {mode === 'forgot' && (
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login')
+                setErrorMsg(null)
+                setSuccessMsg(null)
+              }}
+              className="w-full py-2 text-xs font-bold text-stone-600 hover:text-stone-900 cursor-pointer"
+            >
+              ← Kembali ke halaman Masuk
+            </button>
+          )}
         </form>
 
         {/* Pemisah Garis 'Atau' */}
@@ -178,7 +258,7 @@ export default function LoginPage() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={googleLoading}
-          className="w-full h-11 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 active:bg-stone-100 text-stone-800 text-xs font-bold shadow-2xs flex items-center justify-center gap-2.5 transition-all disabled:opacity-50 cursor-pointer"
+          className="w-full h-12 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 active:bg-stone-100 text-stone-800 text-xs font-bold shadow-2xs flex items-center justify-center gap-2.5 transition-all disabled:opacity-50 cursor-pointer"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -204,9 +284,9 @@ export default function LoginPage() {
         {/* Link Kebijakan Privasi */}
         <p className="text-center text-[11px] text-stone-500">
           Dengan melanjutkan, kamu menyetujui{' '}
-          <a href="/kebijakan-privasi" className="underline font-semibold hover:text-stone-800">
+          <Link to="/kebijakan-privasi" className="underline font-semibold hover:text-stone-800">
             Kebijakan Privasi
-          </a>{' '}
+          </Link>{' '}
           kami.
         </p>
       </div>

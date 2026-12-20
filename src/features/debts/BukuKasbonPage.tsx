@@ -24,6 +24,7 @@ export default function BukuKasbonPage() {
   const [dueDate, setDueDate] = useState('')
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
 
   // Konfirmasi aksi
   const [actionLoading, setActionLoading] = useState(false)
@@ -44,10 +45,11 @@ export default function BukuKasbonPage() {
     e.preventDefault()
     const amount = parseInt(amountStr, 10)
     if (!custName.trim() || isNaN(amount) || amount <= 0 || !current || !user) {
-      alert('Nama dan nominal kasbon wajib diisi dengan benar')
+      setFormError('Nama pelanggan dan nominal kasbon wajib diisi dengan benar.')
       return
     }
 
+    setFormError(null)
     setSaving(true)
     try {
       await createDebt({
@@ -236,11 +238,21 @@ export default function BukuKasbonPage() {
       {/* Modal Tambah Kasbon */}
       <Modal
         open={openAdd}
-        onClose={() => setOpenAdd(false)}
+        onClose={() => {
+          setOpenAdd(false)
+          setFormError(null)
+        }}
         title="Catat Kasbon Pelanggan"
         footer={
           <div className="flex gap-2">
-            <Button variant="secondary" fullWidth onClick={() => setOpenAdd(false)}>
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={() => {
+                setOpenAdd(false)
+                setFormError(null)
+              }}
+            >
               Batal
             </Button>
             <Button fullWidth onClick={handleSaveDebt} loading={saving}>
@@ -250,6 +262,14 @@ export default function BukuKasbonPage() {
         }
       >
         <form onSubmit={handleSaveDebt} className="space-y-3.5">
+          {formError && (
+            <div
+              role="alert"
+              className="p-2.5 rounded-xl bg-expense-light border border-expense-default/30 text-expense-dark text-xs font-bold"
+            >
+              {formError}
+            </div>
+          )}
           <Input
             label="Nama Pelanggan"
             placeholder="Contoh: Pak Budi"
